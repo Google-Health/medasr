@@ -34,6 +34,23 @@ from serving.serving_framework.triton import triton_server_model_runner
 from serving import predictor
 
 
+def _resolve_model_origin() -> tuple[str, str | None]:
+  """Resolves model source path or Hugging Face ID and optional HF token."""
+  if os.environ.get('AIP_STORAGE_URI'):
+    model_source = os.environ.get('MODEL_FILES')
+    if not model_source:
+      raise ValueError(
+          'MODEL_FILES must be set when AIP_STORAGE_URI is provided.'
+      )
+    return model_source, None
+  model_source = os.environ.get('MODEL_FILES') or os.environ.get('MODEL_ID')
+  if not model_source:
+    raise ValueError(
+        'No model origin found. MODEL_ID or AIP_STORAGE_URI must be set.'
+    )
+  return model_source, os.environ.get('HF_TOKEN')
+
+
 def main(argv: Sequence[str]) -> None:
   if len(argv) > 1:
     raise app.UsageError('Too many command-line arguments.')
@@ -60,8 +77,10 @@ def main(argv: Sequence[str]) -> None:
   # ) as f:
   #   prediction_validator = jsonschema.Draft202012Validator(yaml.safe_load(f))
   prediction_validator = None
+  model_source, hf_token = _resolve_model_origin()
   predictor_instance = predictor.MedASRPredictor(
-      model_source=os.environ.get('MODEL_FILES')
+      model_source=model_source,
+      token=hf_token,
   )
   logging.info('Launching gunicorn application.')
   server_gunicorn.PredictionApplication(
