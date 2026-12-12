@@ -62,14 +62,40 @@ def load_wav(audio_string: str) -> np.ndarray:
         f'Sample rate {sample_rate} is not 16000, which is the expected'
         ' sample rate for audio.'
     )
-  # Normalize the waveform to -1, 1 float range.
-  match type_info.kind:
+  return _normalize_pcm(waveform, type_info)
+
+
+def _normalize_pcm(waveform: np.ndarray, dtype: np.dtype) -> np.ndarray:
+  """Scales PCM samples of the given source dtype to the [-1, 1] range.
+
+  Signed integer PCM is divided by 2**(bits - 1) (e.g. 32768 for 16-bit), so
+  the most negative sample maps exactly to -1.0 and no value falls outside
+  [-1, 1]. 8-bit WAV is unsigned by specification and is centered at 128.
+  Float WAV is assumed to already be in [-1, 1].
+
+  Args:
+    waveform: Samples, possibly already converted to float (e.g. by averaging
+      stereo channels), whose original values came from `dtype`.
+    dtype: The dtype the samples were stored as in the WAV file.
+
+  Returns:
+    The waveform as floating point values in the [-1, 1] range.
+
+  Raises:
+    ValueError: If the dtype is not a supported WAV sample format.
+  """
+  match dtype.kind:
     case 'i':
-      waveform = waveform/np.iinfo(type_info).max
+      scale = -float(np.iinfo(dtype).min)
+      waveform = np.asarray(waveform, dtype=np.float64) / scale
     case 'u':
-      raise ValueError('Unsigned wav format is not supported.')
+      if dtype != np.uint8:
+        raise ValueError(f'Unsupported unsigned wav format: {dtype}.')
+      waveform = (np.asarray(waveform, dtype=np.float64) - 128.0) / 128.0
     case 'f':
       pass  # already in -1, 1 float range.
+    case _:
+      raise ValueError(f'Unsupported wav sample format: {dtype}.')
   return waveform
 
 
