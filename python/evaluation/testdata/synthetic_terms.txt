@@ -1,0 +1,5 @@
+# Synthetic example term list: one term per line, multi-word terms allowed.
+metoprolol
+pneumothorax
+pleural effusion
+dexamethasone

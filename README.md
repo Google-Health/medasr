@@ -11,7 +11,8 @@ MedASR is an automated speech recognition (ASR) model that takes spoken audio as
     [model card](https://developers.google.com/health-ai-developer-foundations/medasr/model-card).
 
 *   Explore this repository, which contains [notebooks](./notebooks) for using
-    the model.
+    the model, and [evaluation helpers](./python/evaluation) for scoring
+    transcripts (WER/CER and per-term recall).
 
 *   Visit the model on
     [Hugging Face](https://huggingface.co/google/medasr) or

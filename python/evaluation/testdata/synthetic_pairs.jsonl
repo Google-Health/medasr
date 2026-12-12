@@ -1,0 +1,3 @@
+{"id": "synthetic-1", "ref": "Patient's blood pressure is stable. Continue metoprolol 25 mg twice daily.", "hyp": "patient's blood pressure is stable {period} continue metoprolol 25 mg twice daily {period}</s>"}
+{"id": "synthetic-2", "ref": "No evidence of pneumothorax. Small left pleural effusion.", "hyp": "no evidence of pneumo thorax {period} small left pleural effusion {period}"}
+{"id": "synthetic-3", "ref": "Start dexamethasone and recheck in two weeks.", "hyp": "start dexamet and recheck in two weeks {period} {next para}graph}"}
